@@ -77,3 +77,24 @@ class ReminderReceiver : BroadcastReceiver() {
         NotificationManagerCompat.from(context).notify(prayer.hashCode(), notification)
     }
 }
+
+class ReminderManager(
+    private val settings: SettingsStore,
+    private val prayers: PrayerProvider,
+    private val scheduler: ReminderScheduler
+) : Reminders {
+
+    suspend fun apply() {
+        val current = settings.current()
+        if (current.reminders) {
+            scheduler.schedule(prayers.today(), LocalDate.now(), current.leadMinutes)
+        } else {
+            scheduler.cancelAll()
+        }
+    }
+
+    override suspend fun setEnabled(enabled: Boolean) {
+        settings.update { it.copy(reminders = enabled) }
+        apply()
+    }
+}
