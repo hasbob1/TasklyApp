@@ -49,3 +49,20 @@ class AppContainer(context: Context) {
         )
     )
 }
+
+class NoorApplication : Application() {
+
+    lateinit var container: AppContainer
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+        val channel = NotificationChannel(CHANNEL_ID, "مواقيت الصلاة", NotificationManager.IMPORTANCE_HIGH)
+        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+    }
+
+    companion object {
+        const val CHANNEL_ID = "prayer_reminders"
+    }
+}
