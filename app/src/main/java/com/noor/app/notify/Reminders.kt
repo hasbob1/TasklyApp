@@ -53,3 +53,27 @@ class ReminderScheduler(private val context: Context) {
         )
     }
 }
+
+class ReminderReceiver : BroadcastReceiver() {
+
+    @SuppressLint("MissingPermission")
+    override fun onReceive(context: Context, intent: Intent) {
+        val prayer = intent.getStringExtra(EXTRA_PRAYER) ?: return
+        val lead = intent.getIntExtra(EXTRA_LEAD, 0)
+        val allowed = Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (!allowed) return
+        val text = if (lead > 0) "باقي $lead دقيقة على صلاة $prayer" else "حان الآن موعد صلاة $prayer"
+        val openApp = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+            PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
+        val notification = NotificationCompat.Builder(context, NoorApplication.CHANNEL_ID)
+            .setContentIntent(openApp)
+            .setSmallIcon(com.noor.app.R.drawable.ic_stat_noor)
+            .setContentTitle("نور")
+            .setContentText(text)
+            .setAutoCancel(true)
+            .build()
+        NotificationManagerCompat.from(context).notify(prayer.hashCode(), notification)
+    }
+}
