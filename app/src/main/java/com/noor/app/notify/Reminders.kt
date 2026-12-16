@@ -1,0 +1,55 @@
+package com.noor.app.notify
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.noor.app.NoorApplication
+import com.noor.app.agent.Reminders
+import com.noor.app.data.Prayer
+import com.noor.app.data.PrayerProvider
+import com.noor.app.data.PrayerTimes
+import com.noor.app.data.SettingsStore
+import java.time.LocalDate
+import java.time.ZoneId
+
+private const val EXTRA_PRAYER = "prayer"
+private const val EXTRA_LEAD = "lead"
+
+class ReminderScheduler(private val context: Context) {
+
+    private val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+    fun schedule(times: PrayerTimes, date: LocalDate, leadMinutes: Int) {
+        cancelAll()
+        val zone = ZoneId.systemDefault()
+        Prayer.entries.filter { it.isPrayer }.forEach { prayer ->
+            val triggerAt = date.atTime(times.times.getValue(prayer))
+                .minusMinutes(leadMinutes.toLong())
+                .atZone(zone).toInstant().toEpochMilli()
+            if (triggerAt > System.currentTimeMillis()) {
+                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending(prayer, leadMinutes))
+            }
+        }
+    }
+
+    fun cancelAll() = Prayer.entries.forEach { alarms.cancel(pending(it, 0)) }
+
+    private fun pending(prayer: Prayer, leadMinutes: Int): PendingIntent {
+        val intent = Intent(context, ReminderReceiver::class.java)
+            .putExtra(EXTRA_PRAYER, prayer.arabic)
+            .putExtra(EXTRA_LEAD, leadMinutes)
+        return PendingIntent.getBroadcast(
+            context, prayer.ordinal, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+}
