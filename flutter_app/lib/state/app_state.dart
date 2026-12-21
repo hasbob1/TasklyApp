@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'adhkar_data.dart';
+import '../data/adhkar_data.dart';
 
 class AppState extends ChangeNotifier {
   late SharedPreferences _prefs;
@@ -11,17 +11,23 @@ class AppState extends ChangeNotifier {
   String country = 'Egypt';
   Map<String, int> counts = {};
   int tab = 0;
-
+  String _uid = 'guest';
 
   String get _dayKey {
     final now = DateTime.now();
-    return 'adhkar_${now.year}-${now.month}-${now.day}';
+    return 'adhkar_${_uid}_${now.year}-${now.month}-${now.day}';
   }
 
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
     city = _prefs.getString('city') ?? city;
     country = _prefs.getString('country') ?? country;
+    counts = Map<String, int>.from(jsonDecode(_prefs.getString(_dayKey) ?? '{}') as Map);
+    notifyListeners();
+  }
+
+  void useAccount(String? uid) {
+    _uid = uid ?? 'guest';
     counts = Map<String, int>.from(jsonDecode(_prefs.getString(_dayKey) ?? '{}') as Map);
     notifyListeners();
   }

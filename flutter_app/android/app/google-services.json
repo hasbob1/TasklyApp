@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "181387544363",
+    "project_id": "noor-flutter-54cf5",
+    "storage_bucket": "noor-flutter-54cf5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:181387544363:android:0be9e4e9bd81e18999e76e",
+        "android_client_info": {
+          "package_name": "com.noor.noor_flutter"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "181387544363-9e04od36adeo4gm8si5des27hnrqs8og.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.noor.noor_flutter",
+            "certificate_hash": "7d90d85d0fbfcc8bfe2e0553cc2ab155c8ade660"
+          }
+        },
+        {
+          "client_id": "181387544363-o1toqgdt5p9c1p2udocn7oh55rdneehp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtMDcY4FtUwO0EXifm-hHtRpD3L6FmQWA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "181387544363-o1toqgdt5p9c1p2udocn7oh55rdneehp.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
